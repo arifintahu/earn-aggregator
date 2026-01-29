@@ -27,9 +27,9 @@ async function main() {
     const products = await binanceClient.getEarnProducts();
     console.log(`Fetched ${products.length} products.`);
     if (products.length > 0) {
-      console.log('First product sample:', products[0]);
+      console.log('Earn products:', JSON.stringify(products, null, 2));
     } else {
-      console.log('No products returned. (Is the client implementation complete?)');
+      console.log('No products returned.');
     }
   } catch (error) {
     console.error('Error fetching earn products:', error);

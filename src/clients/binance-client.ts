@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { config } from "../config";
 import { EarnItem } from "../types";
 import { Client } from "./client";
+import { WHITELIST_ASSETS } from '../constants';
 
 class BinanceClient implements Client {
   isEnabled: boolean;
@@ -27,7 +28,6 @@ class BinanceClient implements Client {
 
     try {
       const flexibleProducts = await this.fetchSimpleEarnFlexible();
-      // Group by asset
       const productsByAsset = new Map<string, EarnItem>();
 
       for (const product of flexibleProducts) {
@@ -35,16 +35,35 @@ class BinanceClient implements Client {
           productsByAsset.set(product.asset, {
             name: 'binance',
             asset: product.asset,
-            subscriptions: []
+            subscriptions: [],
+            updatedAt: new Date()
           });
         }
         
         const item = productsByAsset.get(product.asset)!;
+        let maxTier = 0;
+        if (product.tierAnnualPercentageRate && Object.keys(product.tierAnnualPercentageRate).length > 0) {
+          Object.entries(product.tierAnnualPercentageRate).forEach(([tier, rate]) => {
+            const { min, max } = this.parseTier(tier);
+            maxTier = Math.max(maxTier, max);
+            item.subscriptions.push({
+              type: 'bonus',
+              apr: parseFloat(rate as string),
+              tier: {
+                min,
+                max
+              }
+            });
+          });
+        }
+
         item.subscriptions.push({
-          type: 'flexible',
-          apr: product.latestAnnualPercentageRate,
-          limit: parseFloat(product.minPurchaseAmount) 
-          // API returns 'maxSubscribeAmount' usually, checking docs 'maxSubscribeAmount' might be available or tier limits
+          type: 'main',
+          apr: parseFloat(product.latestAnnualPercentageRate),
+          tier: {
+            min: maxTier,
+            max: -1
+          },
         });
       }
 
@@ -55,13 +74,30 @@ class BinanceClient implements Client {
     }
   }
 
+  private parseTier(tierString: string): { min: number, max: number } {
+    const match = tierString.match(/^(\d+)-(\d+)/);
+    if (match) {
+      return {
+        min: parseFloat(match[1]),
+        max: parseFloat(match[2])
+      };
+    }
+    return { min: 0, max: 0 };
+  }
+
   private async fetchSimpleEarnFlexible(): Promise<any[]> {
     const endpoint = '/sapi/v1/simple-earn/flexible/list';
-    const query = new URLSearchParams({
-      size: '100'
-    });
     
-    return this.makeRequest(endpoint, query);
+    const requests = WHITELIST_ASSETS.map(asset => {
+      const query = new URLSearchParams({
+        asset,
+        size: '1'
+      });
+      return this.makeRequest(endpoint, query);
+    });
+
+    const results = await Promise.all(requests);
+    return results.flat();
   }
 
   private async makeRequest(endpoint: string, query: URLSearchParams): Promise<any> {

@@ -26,9 +26,10 @@ const MOCK_EARNS: EarnItem[] = [
     name: 'binance',
     asset: 'USDT',
     subscriptions: [
-      { type: 'main', apr: '0.207', limit: 500 },
-      { type: 'bonus', apr: '0.207', limit: null }
-    ]
+      { type: 'main', apr: 0.207, tier: { min: 0, max: 500 } },
+      { type: 'bonus', apr: 0.207, tier: { min: 500, max: -1 } }
+    ],
+    updatedAt: new Date()
   }
 ];
 
