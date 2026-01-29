@@ -48,7 +48,47 @@ cron.schedule('0 0 * * *', () => {
 
 // Homepage
 app.get('/', async (request: FastifyRequest, reply: FastifyReply) => {
-  return 'Earn Aggregator API';
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earn Aggregator API</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.5; color: #333; }
+    h1 { margin-bottom: 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { margin-bottom: 1rem; padding: 1rem; border: 1px solid #eaeaea; border-radius: 8px; transition: border-color 0.15s ease; }
+    li:hover { border-color: #0070f3; }
+    a { text-decoration: none; color: inherit; display: block; }
+    .method { display: inline-block; background: #0070f3; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold; margin-right: 0.5rem; }
+    .path { font-family: monospace; font-size: 1.1rem; font-weight: 600; color: #0070f3; }
+    .desc { display: block; margin-top: 0.5rem; color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Earn Aggregator API</h1>
+  <p>Available endpoints:</p>
+  <ul>
+    <li>
+      <a href="/health">
+        <div><span class="method">GET</span><span class="path">/health</span></div>
+        <span class="desc">Check API system status and timestamp</span>
+      </a>
+    </li>
+    <li>
+      <a href="/api/v1/earn-products">
+        <div><span class="method">GET</span><span class="path">/api/v1/earn-products</span></div>
+        <span class="desc">Get aggregated earn products from Binance and Bybit</span>
+      </a>
+    </li>
+  </ul>
+</body>
+</html>`;
+  
+  reply.type('text/html');
+  return html;
 });
 
 // Health Check Endpoint
