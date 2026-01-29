@@ -3,7 +3,7 @@ import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import NodeCache from 'node-cache';
 import rateLimit from '@fastify/rate-limit';
 import cron from 'node-cron';
-import { binanceClient } from './clients';
+import { binanceClient, bybitClient } from './clients';
 
 export const app: FastifyInstance = Fastify({
   logger: true
@@ -22,7 +22,13 @@ app.register(rateLimit, {
 async function refreshEarnProductsCache() {
   app.log.info('Refreshing earn products cache...');
   try {
-    const products = await binanceClient.getEarnProducts();
+    const [binanceProducts, bybitProducts] = await Promise.all([
+      binanceClient.getEarnProducts(),
+      bybitClient.getEarnProducts()
+    ]);
+    
+    const products = [...binanceProducts, ...bybitProducts];
+
     products.forEach(product => {
       const key = `${product.name}-${product.asset}`;
       cache.set(key, product);
