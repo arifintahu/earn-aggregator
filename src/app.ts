@@ -15,7 +15,7 @@ const cache = new NodeCache({ stdTTL: 0 });
 
 // Register Rate Limiter
 app.register(rateLimit, {
-  max: 100,
+  max: 60,
   timeWindow: '1 minute'
 });
 
