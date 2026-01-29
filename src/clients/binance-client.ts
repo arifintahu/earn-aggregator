@@ -3,6 +3,7 @@ import { config } from "../config";
 import { EarnItem } from "../types";
 import { Client } from "./client";
 import { WHITELIST_ASSETS } from '../constants';
+import { app } from '../app';
 
 class BinanceClient implements Client {
   isEnabled: boolean;
@@ -23,10 +24,12 @@ class BinanceClient implements Client {
 
   async getEarnProducts(): Promise<EarnItem[]> {
     if (!this.isEnabled) {
+      app.log.info('Binance client disabled, skipping fetch');
       return [];
     }
 
     try {
+      app.log.info('Fetching Binance earn products...');
       const flexibleProducts = await this.fetchSimpleEarnFlexible();
       const productsByAsset = new Map<string, EarnItem>();
 
@@ -69,7 +72,7 @@ class BinanceClient implements Client {
 
       return Array.from(productsByAsset.values());
     } catch (error) {
-      console.error('Failed to fetch Binance earn products:', error);
+      app.log.error(`Failed to fetch Binance earn products: ${error}`);
       return [];
     }
   }

@@ -1,18 +1,17 @@
+import 'dotenv/config'; // Load environment variables first
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import NodeCache from 'node-cache';
 import rateLimit from '@fastify/rate-limit';
-import dotenv from 'dotenv';
-import { EarnItem } from './types';
+import cron from 'node-cron';
+import { binanceClient } from './clients';
 
-// Load environment variables
-dotenv.config();
-
-const app: FastifyInstance = Fastify({
+export const app: FastifyInstance = Fastify({
   logger: true
 });
 
-// Initialize in-memory cache with a default TTL of 60 seconds
-const cache = new NodeCache({ stdTTL: 60 });
+// Initialize in-memory cache
+// Default TTL 0 (unlimited) because we manage updates via cron
+const cache = new NodeCache({ stdTTL: 0 });
 
 // Register Rate Limiter
 app.register(rateLimit, {
@@ -20,18 +19,26 @@ app.register(rateLimit, {
   timeWindow: '1 minute'
 });
 
-// Mock Data
-const MOCK_EARNS: EarnItem[] = [
-  {
-    name: 'binance',
-    asset: 'USDT',
-    subscriptions: [
-      { type: 'main', apr: 0.207, tier: { min: 0, max: 500 } },
-      { type: 'bonus', apr: 0.207, tier: { min: 500, max: -1 } }
-    ],
-    updatedAt: new Date()
+async function refreshEarnProductsCache() {
+  app.log.info('Refreshing earn products cache...');
+  try {
+    const products = await binanceClient.getEarnProducts();
+    products.forEach(product => {
+      const key = `${product.name}-${product.asset}`;
+      cache.set(key, product);
+    });
+    
+    app.log.info(`Cache refreshed with ${products.length} items.`);
+  } catch (error) {
+    app.log.error(`Failed to refresh earn products cache: ${error}`);
   }
-];
+}
+
+// Cron job to run every 24 hours
+// '0 0 * * *' = at 00:00 every day
+cron.schedule('0 0 * * *', () => {
+  refreshEarnProductsCache();
+});
 
 // Homepage
 app.get('/', async (request: FastifyRequest, reply: FastifyReply) => {
@@ -47,25 +54,19 @@ app.get('/health', async (request: FastifyRequest, reply: FastifyReply) => {
 });
 
 // Earns Endpoint
-app.get('/api/v1/earns', async (request: FastifyRequest, reply: FastifyReply) => {
-  const cacheKey = 'earns_data';
+app.get('/api/v1/earn-products', async (request: FastifyRequest, reply: FastifyReply) => {
+  let keys = cache.keys();
   
-  // Try to get data from cache
-  const cachedData = cache.get<EarnItem[]>(cacheKey);
-  
-  if (cachedData) {
+  if (keys.length === 0) {
+    app.log.info('Cache empty, triggering refresh');
+    await refreshEarnProductsCache();
+    keys = cache.keys();
+  } else {
     app.log.info('Serving from cache');
-    return cachedData;
   }
 
-  // Simulate data fetching (using mock data)
-  app.log.info('Cache miss, fetching data');
-  const data = MOCK_EARNS;
-
-  // Store in cache
-  cache.set(cacheKey, data);
-
-  return data;
+  const cachedData = cache.mget(keys);
+  return Object.values(cachedData);
 });
 
 // Vercel Serverless Function Handler
@@ -76,7 +77,8 @@ export default async function handler(req: any, res: any) {
 
 // Local Development
 if (require.main === module) {
-  app.listen({ port: 3000 }, (err, address) => {
+  const PORT = parseInt(process.env.PORT || '3030');
+  app.listen({ port: PORT }, (err, address) => {
     if (err) {
       app.log.error(err);
       process.exit(1);
