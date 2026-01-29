@@ -1,7 +1,11 @@
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import NodeCache from 'node-cache';
 import rateLimit from '@fastify/rate-limit';
+import dotenv from 'dotenv';
 import { EarnItem } from './types';
+
+// Load environment variables
+dotenv.config();
 
 const app: FastifyInstance = Fastify({
   logger: true
