@@ -1,7 +1,8 @@
 import { config } from "../config";
 import { EarnItem } from "../types";
+import { Client } from "./client";
 
-class BinanceClient {
+class BinanceClient implements Client {
   isEnabled: boolean;
   apiKey: string;
   apiSecret: string;
