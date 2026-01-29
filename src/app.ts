@@ -24,7 +24,7 @@ app.register(rateLimit, {
 const MOCK_EARNS: EarnItem[] = [
   {
     name: 'binance',
-    ticker: 'USDT',
+    asset: 'USDT',
     subscriptions: [
       { type: 'main', apr: '0.207', limit: 500 },
       { type: 'bonus', apr: '0.207', limit: null }

@@ -1,0 +1,1 @@
+export { binanceClient } from './binance-client';

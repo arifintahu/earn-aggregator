@@ -6,6 +6,6 @@ export interface Subscription {
 
 export interface EarnItem {
   name: string;
-  ticker: string;
+  asset: string;
   subscriptions: Subscription[];
 }
