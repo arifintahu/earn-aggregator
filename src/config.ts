@@ -8,26 +8,26 @@ export const config = {
     },
     client: {
         binance: {
-            enabled: process.env.BINANCE_ENABLED?.toLowerCase() === 'true',
+            enabled: process.env.BINANCE_ENABLED ? process.env.BINANCE_ENABLED.toLowerCase() === 'true' : true,
             baseUrl: process.env.BINANCE_BASE_URL || 'https://api.binance.com',
             apiKey: process.env.BINANCE_API_KEY,
             apiSecret: process.env.BINANCE_API_SECRET,
         },
         bybit: {
-            enabled: process.env.BYBIT_ENABLED?.toLowerCase() === 'true',
-            baseUrl: process.env.BYBIT_BASE_URL || 'https://api.bytick.com',
+            enabled: process.env.BYBIT_ENABLED ? process.env.BYBIT_ENABLED.toLowerCase() === 'true' : true,
+            baseUrl: process.env.BYBIT_BASE_URL || 'https://api.bybit.com',
             apiKey: process.env.BYBIT_API_KEY,
             apiSecret: process.env.BYBIT_API_SECRET,
         },
         bitget: {
-            enabled: process.env.BITGET_ENABLED?.toLowerCase() === 'true',
+            enabled: process.env.BITGET_ENABLED ? process.env.BITGET_ENABLED.toLowerCase() === 'true' : true,
             baseUrl: process.env.BITGET_BASE_URL || 'https://api.bitget.com',
             apiKey: process.env.BITGET_API_KEY,
             apiSecret: process.env.BITGET_API_SECRET,
             passphrase: process.env.BITGET_PASSPHRASE,
         },
         mexc: {
-            enabled: process.env.MEXC_ENABLED?.toLowerCase() === 'true',
+            enabled: process.env.MEXC_ENABLED ? process.env.MEXC_ENABLED.toLowerCase() === 'true' : true,
             baseUrl: process.env.MEXC_BASE_URL || 'https://www.mexc.com',
             apiKey: process.env.MEXC_API_KEY,
             apiSecret: process.env.MEXC_API_SECRET,
