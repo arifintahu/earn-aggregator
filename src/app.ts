@@ -1,19 +1,15 @@
 import 'dotenv/config'; // Load environment variables first
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import NodeCache from 'node-cache';
 import rateLimit from '@fastify/rate-limit';
 import cors from '@fastify/cors';
 import cron from 'node-cron';
 import { binanceClient, bybitClient, bitgetClient } from './clients';
 import { config } from './config';
+import { cache } from './cache';
 
 export const app: FastifyInstance = Fastify({
   logger: true
 });
-
-// Initialize in-memory cache
-// Default TTL 0 (unlimited) because we manage updates via cron
-const cache = new NodeCache({ stdTTL: 0 });
 
 // Register Rate Limiter
 app.register(rateLimit, {
@@ -23,17 +19,13 @@ app.register(rateLimit, {
 
 // Register CORS
 app.register(cors, {
-  origin: (origin, cb) => {
+  origin: (origin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => {
     if (!origin) return cb(null, false);
 
     if (config.cors.allowedOrigins.includes(origin)) {
       return cb(null, true);
     }
 
-    // cb(new Error("Not allowed by CORS"), false);
-    // Allow all for now if strict mode is not required, but user asked for specific allowed list.
-    // However, failing strictly might break things if user forgot something.
-    // Given the prompt "setup cors with env urls allowed localhost, and ...", strictly following means blocking others.
     cb(new Error("Not allowed by CORS"), false);
   }
 });
@@ -46,23 +38,21 @@ async function refreshEarnProductsCache() {
       bybitClient.getEarnProducts(),
       bitgetClient.getEarnProducts()
     ]);
-    
+
     const products: any[] = [];
-    
+
     results.forEach((result, index) => {
       if (result.status === 'fulfilled') {
         products.push(...result.value);
       } else {
-        const clientName = ['Binance', 'Bybit', 'Bitget'][index];
+        const clientName = Object.keys(config.client)[index];
         app.log.error(`Failed to fetch from ${clientName}: ${result.reason}`);
       }
     });
-    
-    products.forEach(product => {
-      const key = `${product.name}-${product.asset}`;
-      cache.set(key, product);
-    });
-    
+
+    // Store all products in Redis cache
+    await cache.setAll(products);
+
     app.log.info(`Cache refreshed with ${products.length} items.`);
   } catch (error) {
     app.log.error(`Failed to refresh earn products cache: ${error}`);
@@ -115,7 +105,7 @@ app.get('/', async (request: FastifyRequest, reply: FastifyReply) => {
   </ul>
 </body>
 </html>`;
-  
+
   reply.type('text/html');
   return html;
 });
@@ -130,18 +120,17 @@ app.get('/health', async (request: FastifyRequest, reply: FastifyReply) => {
 
 // Earns Endpoint
 app.get('/api/v1/earn-products', async (request: FastifyRequest, reply: FastifyReply) => {
-  let keys = cache.keys();
-  
-  if (keys.length === 0) {
+  const hasData = await cache.hasData();
+
+  if (!hasData) {
     app.log.info('Cache empty, triggering refresh');
     await refreshEarnProductsCache();
-    keys = cache.keys();
   } else {
     app.log.info('Serving from cache');
   }
 
-  const cachedData = cache.mget(keys);
-  return Object.values(cachedData);
+  const products = await cache.getAll();
+  return products;
 });
 
 // Vercel Serverless Function Handler
@@ -153,7 +142,7 @@ export default async function handler(req: any, res: any) {
 // Local Development
 if (require.main === module) {
   const PORT = parseInt(process.env.PORT || '3030');
-  app.listen({ port: PORT }, (err, address) => {
+  app.listen({ port: PORT }, (err: Error | null, address: string) => {
     if (err) {
       app.log.error(err);
       process.exit(1);

@@ -3,7 +3,8 @@ export const config = {
         allowedOrigins: (process.env.CORS_ALLOWED_ORIGINS?.split(',') || []).filter(Boolean),
     },
     redis: {
-        url: process.env.REDIS_URL,
+        url: process.env.KV_REST_API_URL,
+        token: process.env.KV_REST_API_TOKEN,
     },
     client: {
         binance: {
