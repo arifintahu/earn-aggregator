@@ -30,15 +30,29 @@ app.register(cors, {
   }
 });
 
-async function refreshEarnProductsCache() {
-  app.log.info('Refreshing earn products cache...');
+
+const clientsMap: Record<string, any> = {
+  binance: binanceClient,
+  bybit: bybitClient,
+  bitget: bitgetClient,
+  mexc: mexcClient
+};
+
+async function refreshEarnProductsCache(clientNames?: string[]) {
+  const targetClients = clientNames 
+    ? clientNames.filter(name => clientsMap[name]) 
+    : Object.keys(clientsMap);
+
+  if (targetClients.length === 0) {
+      app.log.info('No valid clients to refresh');
+      return;
+  }
+
+  app.log.info(`Refreshing earn products cache for: ${targetClients.join(', ')}...`);
+
   try {
-    const results = await Promise.allSettled([
-      binanceClient.getEarnProducts(),
-      bybitClient.getEarnProducts(),
-      bitgetClient.getEarnProducts(),
-      mexcClient.getEarnProducts()
-    ]);
+    const promises = targetClients.map(name => clientsMap[name].getEarnProducts());
+    const results = await Promise.allSettled(promises);
 
     const products: any[] = [];
 
@@ -46,7 +60,7 @@ async function refreshEarnProductsCache() {
       if (result.status === 'fulfilled') {
         products.push(...result.value);
       } else {
-        const clientName = Object.keys(config.client)[index];
+        const clientName = targetClients[index];
         app.log.error(`Failed to fetch from ${clientName}: ${result.reason}`);
       }
     });
@@ -124,11 +138,21 @@ app.get('/health', async (request: FastifyRequest, reply: FastifyReply) => {
 
 // Earns Endpoint
 app.get('/api/v1/earn-products', async (request: FastifyRequest, reply: FastifyReply) => {
-  const hasData = await cache.hasData();
+  // Check enabled clients for missing cache data
+  const enabledClients = Object.entries(config.client)
+    .filter(([_, cfg]: [string, any]) => cfg.enabled)
+    .map(([name]) => name);
 
-  if (!hasData) {
-    app.log.info('Cache empty, triggering refresh');
-    await refreshEarnProductsCache();
+  const missingClients: string[] = [];
+  for (const clientName of enabledClients) {
+      if (!(await cache.hasClientData(clientName))) {
+          missingClients.push(clientName);
+      }
+  }
+
+  if (missingClients.length > 0) {
+    app.log.info(`Cache missing for ${missingClients.join(', ')}, triggering refresh`);
+    await refreshEarnProductsCache(missingClients);
   } else {
     app.log.info('Serving from cache');
   }

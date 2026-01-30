@@ -100,6 +100,19 @@ export const cache = {
     },
 
     /**
+     * Check if cache has data for a specific client
+     */
+    async hasClientData(clientName: string): Promise<boolean> {
+        try {
+            const result = await redis.scan('0', { match: `${CACHE_PREFIX}:${clientName}:*`, count: 1 });
+            return result[1].length > 0;
+        } catch (error) {
+            console.error(`Redis hasClientData(${clientName}) error:`, error);
+            return false;
+        }
+    },
+
+    /**
      * Clear all cached products
      */
     async clear(): Promise<void> {
