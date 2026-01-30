@@ -10,6 +10,8 @@ const redis = new Redis({
 const CACHE_PREFIX_APP = 'egg-app';
 const CACHE_PREFIX_PRODUCT = 'egg-products';
 
+const DEFAULT_CACHE_EXPIRATION = 3600 * 24 * 7; // 7 days
+
 export const cache = {
     /**
      * Generate cache key for a product
@@ -37,7 +39,7 @@ export const cache = {
     async set(name: string, asset: string, product: any): Promise<void> {
         try {
             const key = this.getKey(name, asset);
-            await redis.set(key, product);
+            await redis.set(key, product, { ex: DEFAULT_CACHE_EXPIRATION });
         } catch (error) {
             console.error('Redis set error:', error);
         }
@@ -51,7 +53,7 @@ export const cache = {
             const pipeline = redis.pipeline();
             for (const product of products) {
                 const key = this.getKey(product.name, product.asset);
-                pipeline.set(key, product);
+                pipeline.set(key, product, { ex: DEFAULT_CACHE_EXPIRATION });
             }
             await pipeline.exec();
         } catch (error) {
@@ -118,7 +120,7 @@ export const cache = {
      */
     async setLastCronUpdate(timestamp: number): Promise<void> {
         try {
-            await redis.set(`${CACHE_PREFIX_APP}:metadata:last-cron`, timestamp);
+            await redis.set(`${CACHE_PREFIX_APP}:metadata:last-cron`, timestamp, { ex: DEFAULT_CACHE_EXPIRATION });
         } catch (error) {
             console.error('Redis setLastCronUpdate error:', error);
         }

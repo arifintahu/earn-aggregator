@@ -77,9 +77,9 @@ async function refreshEarnProductsCache(clientNames?: string[]) {
   }
 }
 
-// Cron job to run every 12 hours
-// '0 */12 * * *' = at minute 0 past every 12th hour
-cron.schedule('0 */12 * * *', async () => {
+// Cron job to run every 6 hours
+// '0 */6 * * *' = at minute 0 past every 6th hour
+cron.schedule('0 */6 * * *', async () => {
   refreshEarnProductsCache();
   await cache.setLastCronUpdate(Date.now());
 });
