@@ -2,8 +2,10 @@ import 'dotenv/config'; // Load environment variables first
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import NodeCache from 'node-cache';
 import rateLimit from '@fastify/rate-limit';
+import cors from '@fastify/cors';
 import cron from 'node-cron';
 import { binanceClient, bybitClient, bitgetClient } from './clients';
+import { config } from './config';
 
 export const app: FastifyInstance = Fastify({
   logger: true
@@ -17,6 +19,23 @@ const cache = new NodeCache({ stdTTL: 0 });
 app.register(rateLimit, {
   max: 60,
   timeWindow: '1 minute'
+});
+
+// Register CORS
+app.register(cors, {
+  origin: (origin, cb) => {
+    if (!origin) return cb(null, false);
+
+    if (config.cors.allowedOrigins.includes(origin)) {
+      return cb(null, true);
+    }
+
+    // cb(new Error("Not allowed by CORS"), false);
+    // Allow all for now if strict mode is not required, but user asked for specific allowed list.
+    // However, failing strictly might break things if user forgot something.
+    // Given the prompt "setup cors with env urls allowed localhost, and ...", strictly following means blocking others.
+    cb(new Error("Not allowed by CORS"), false);
+  }
 });
 
 async function refreshEarnProductsCache() {

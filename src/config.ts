@@ -17,5 +17,8 @@ export const config = {
         apiKey: process.env.BITGET_API_KEY,
         apiSecret: process.env.BITGET_API_SECRET,
         passphrase: process.env.BITGET_PASSPHRASE,
+    },
+    cors: {
+        allowedOrigins: (process.env.CORS_ALLOWED_ORIGINS?.split(',') || []).filter(Boolean),
     }
 }
