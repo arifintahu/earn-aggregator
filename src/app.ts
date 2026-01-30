@@ -50,8 +50,11 @@ async function refreshEarnProductsCache() {
       }
     });
 
-    // Store all products in Redis cache
-    await cache.setAll(products);
+    // Store each product with individual key (earn_products:name:asset)
+    // Failed API products are not touched, preserving their cached data
+    if (products.length > 0) {
+      await cache.setMany(products);
+    }
 
     app.log.info(`Cache refreshed with ${products.length} items.`);
   } catch (error) {
