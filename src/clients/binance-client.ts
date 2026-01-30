@@ -61,7 +61,7 @@ class BinanceClient implements Client {
         }
 
         item.subscriptions.push({
-          type: 'main',
+          type: 'base',
           apr: parseFloat(product.latestAnnualPercentageRate),
           tier: {
             min: maxTier,

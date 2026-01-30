@@ -10,5 +10,12 @@ export const config = {
         baseUrl: process.env.BYBIT_BASE_URL || 'https://api.bytick.com',
         apiKey: process.env.BYBIT_API_KEY,
         apiSecret: process.env.BYBIT_API_SECRET,
+    },
+    bitget: {
+        enabled: process.env.BITGET_ENABLED?.toLowerCase() === 'true',
+        baseUrl: process.env.BITGET_BASE_URL || 'https://api.bitget.com',
+        apiKey: process.env.BITGET_API_KEY,
+        apiSecret: process.env.BITGET_API_SECRET,
+        passphrase: process.env.BITGET_PASSPHRASE,
     }
 }

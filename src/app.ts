@@ -3,7 +3,7 @@ import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import NodeCache from 'node-cache';
 import rateLimit from '@fastify/rate-limit';
 import cron from 'node-cron';
-import { binanceClient, bybitClient } from './clients';
+import { binanceClient, bybitClient, bitgetClient } from './clients';
 
 export const app: FastifyInstance = Fastify({
   logger: true
@@ -22,13 +22,23 @@ app.register(rateLimit, {
 async function refreshEarnProductsCache() {
   app.log.info('Refreshing earn products cache...');
   try {
-    const [binanceProducts, bybitProducts] = await Promise.all([
+    const results = await Promise.allSettled([
       binanceClient.getEarnProducts(),
-      bybitClient.getEarnProducts()
+      bybitClient.getEarnProducts(),
+      bitgetClient.getEarnProducts()
     ]);
     
-    const products = [...binanceProducts, ...bybitProducts];
-
+    const products: any[] = [];
+    
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        products.push(...result.value);
+      } else {
+        const clientName = ['Binance', 'Bybit', 'Bitget'][index];
+        app.log.error(`Failed to fetch from ${clientName}: ${result.reason}`);
+      }
+    });
+    
     products.forEach(product => {
       const key = `${product.name}-${product.asset}`;
       cache.set(key, product);
@@ -80,7 +90,7 @@ app.get('/', async (request: FastifyRequest, reply: FastifyReply) => {
     <li>
       <a href="/api/v1/earn-products">
         <div><span class="method">GET</span><span class="path">/api/v1/earn-products</span></div>
-        <span class="desc">Get aggregated earn products from Binance and Bybit</span>
+        <span class="desc">Get aggregated earn products from Binance, Bybit, and Bitget</span>
       </a>
     </li>
   </ul>

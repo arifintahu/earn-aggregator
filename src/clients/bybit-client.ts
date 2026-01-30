@@ -53,7 +53,7 @@ class BybitClient implements Client {
            product.tierAprDetails.forEach((tier: any) => {
              const apr = this.parseApr(tier.estimateApr);
              item.subscriptions.push({
-               type: tier.max === '-1' ? 'main' : 'bonus',
+               type: tier.max === '-1' ? 'base' : 'bonus',
                apr: apr,
                tier: {
                  min: parseFloat(tier.min),
@@ -68,7 +68,7 @@ class BybitClient implements Client {
             const max = parseFloat(product.maxStakeAmount || '-1');
 
             item.subscriptions.push({
-              type: 'main',
+              type: 'base',
               apr: apr,
               tier: {
                 min: min,
