@@ -50,9 +50,9 @@ async function refreshEarnProductsCache() {
   }
 }
 
-// Cron job to run every 24 hours
-// '0 0 * * *' = at 00:00 every day
-cron.schedule('0 0 * * *', () => {
+// Cron job to run every 12 hours
+// '0 */12 * * *' = at minute 0 past every 12th hour
+cron.schedule('0 */12 * * *', () => {
   refreshEarnProductsCache();
 });
 
