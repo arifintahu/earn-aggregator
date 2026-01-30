@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { config } from "../config";
 import { EarnItem } from "../types";
 import { Client } from "./client";
@@ -7,10 +8,14 @@ import { app } from '../app';
 class MexcClient implements Client {
   isEnabled: boolean;
   baseUrl: string;
+  apiKey?: string;
+  apiSecret?: string;
 
   constructor() {
     this.isEnabled = config.client.mexc.enabled;
     this.baseUrl = config.client.mexc.baseUrl;
+    this.apiKey = config.client.mexc.apiKey;
+    this.apiSecret = config.client.mexc.apiSecret;
   }
 
   async getEarnProducts(): Promise<EarnItem[]> {
@@ -98,12 +103,28 @@ class MexcClient implements Client {
       financialType: 'FLEXIBLE'
     });
 
-    const url = `${this.baseUrl}${endpoint}?${query.toString()}`;
-
-    const headers = {
+    const timestamp = Date.now().toString();
+    const headers: Record<string, string> = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        'Accept': 'application/json'
+        'Accept': 'application/json',
     };
+
+    // Add authentication headers if credentials are provided
+    if (this.apiKey && this.apiSecret) {
+        query.append('timestamp', timestamp);
+        
+        const queryString = query.toString();
+        const signature = crypto
+            .createHmac('sha256', this.apiSecret)
+            .update(queryString)
+            .digest('hex');
+            
+        query.append('signature', signature);
+        
+        headers['X-MEXC-APIKEY'] = this.apiKey;
+    }
+
+    const url = `${this.baseUrl}${endpoint}?${query.toString()}`;
 
     const response = await fetch(url, {
       method: 'GET',

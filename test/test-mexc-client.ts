@@ -12,6 +12,8 @@ async function main() {
   
   console.log('Mexc Enabled:', mexcClient.isEnabled);
   console.log('Mexc Base URL:', mexcClient.baseUrl);
+  console.log('API Key Present:', !!mexcClient.apiKey);
+  console.log('API Secret Present:', !!mexcClient.apiSecret);
 
   try {
     console.log('Fetching earn products...');
@@ -25,6 +27,9 @@ async function main() {
     }
   } catch (error) {
     console.error('Error fetching earn products:', error);
+    if (error instanceof Error && error.stack) {
+        console.error(error.stack);
+    }
   }
 }
 
