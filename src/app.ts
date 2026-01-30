@@ -79,8 +79,9 @@ async function refreshEarnProductsCache(clientNames?: string[]) {
 
 // Cron job to run every 12 hours
 // '0 */12 * * *' = at minute 0 past every 12th hour
-cron.schedule('0 */12 * * *', () => {
+cron.schedule('0 */12 * * *', async () => {
   refreshEarnProductsCache();
+  await cache.setLastCronUpdate(Date.now());
 });
 
 // Homepage
@@ -130,9 +131,11 @@ app.get('/', async (request: FastifyRequest, reply: FastifyReply) => {
 
 // Health Check Endpoint
 app.get('/health', async (request: FastifyRequest, reply: FastifyReply) => {
+  const lastCron = await cache.getLastCronUpdate();
   return {
     status: 'ok',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    lastCronUpdate: lastCron ? new Date(lastCron).toISOString() : null
   };
 });
 

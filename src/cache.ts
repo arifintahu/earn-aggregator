@@ -7,14 +7,15 @@ const redis = new Redis({
     token: config.redis.token || '',
 });
 
-const CACHE_PREFIX = 'earn-products';
+const CACHE_PREFIX_APP = 'egg-app';
+const CACHE_PREFIX_PRODUCT = 'egg-products';
 
 export const cache = {
     /**
      * Generate cache key for a product
      */
     getKey(name: string, asset: string): string {
-        return `${CACHE_PREFIX}:${name}:${asset}`;
+        return `${CACHE_PREFIX_PRODUCT}:${name}:${asset}`;
     },
 
     /**
@@ -68,7 +69,7 @@ export const cache = {
             let cursor: string = '0';
 
             do {
-                const result = await redis.scan(cursor, { match: `${CACHE_PREFIX}:*`, count: 100 });
+                const result = await redis.scan(cursor, { match: `${CACHE_PREFIX_PRODUCT}:*`, count: 100 });
                 cursor = String(result[0]);
                 keys.push(...result[1]);
             } while (cursor !== '0');
@@ -91,7 +92,7 @@ export const cache = {
      */
     async hasData(): Promise<boolean> {
         try {
-            const result = await redis.scan('0', { match: `${CACHE_PREFIX}:*`, count: 1 });
+            const result = await redis.scan('0', { match: `${CACHE_PREFIX_PRODUCT}:*`, count: 1 });
             return result[1].length > 0;
         } catch (error) {
             console.error('Redis hasData error:', error);
@@ -104,11 +105,34 @@ export const cache = {
      */
     async hasClientData(clientName: string): Promise<boolean> {
         try {
-            const result = await redis.scan('0', { match: `${CACHE_PREFIX}:${clientName}:*`, count: 1 });
+            const result = await redis.scan('0', { match: `${CACHE_PREFIX_PRODUCT}:${clientName}:*`, count: 1 });
             return result[1].length > 0;
         } catch (error) {
             console.error(`Redis hasClientData(${clientName}) error:`, error);
             return false;
+        }
+    },
+
+    /**
+     * Set the last cron trigger timestamp
+     */
+    async setLastCronUpdate(timestamp: number): Promise<void> {
+        try {
+            await redis.set(`${CACHE_PREFIX_APP}:metadata:last-cron`, timestamp);
+        } catch (error) {
+            console.error('Redis setLastCronUpdate error:', error);
+        }
+    },
+
+    /**
+     * Get the last cron trigger timestamp
+     */
+    async getLastCronUpdate(): Promise<number | null> {
+        try {
+            return await redis.get(`${CACHE_PREFIX_APP}:metadata:last-cron`);
+        } catch (error) {
+            console.error('Redis getLastCronUpdate error:', error);
+            return null;
         }
     },
 
@@ -121,7 +145,7 @@ export const cache = {
             let cursor: string = '0';
 
             do {
-                const result = await redis.scan(cursor, { match: `${CACHE_PREFIX}:*`, count: 100 });
+                const result = await redis.scan(cursor, { match: `${CACHE_PREFIX_PRODUCT}:*`, count: 100 });
                 cursor = String(result[0]);
                 keys.push(...result[1]);
             } while (cursor !== '0');
