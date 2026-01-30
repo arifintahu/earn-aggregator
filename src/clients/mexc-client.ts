@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import { config } from "../config";
 import { EarnItem } from "../types";
 import { Client } from "./client";
@@ -103,26 +102,16 @@ class MexcClient implements Client {
       financialType: 'FLEXIBLE'
     });
 
-    const timestamp = Date.now().toString();
+    // Use full browser headers to bypass WAF on www.mexc.com
     const headers: Record<string, string> = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/plain, */*',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Referer': 'https://www.mexc.com/earn/savings',
+        'Origin': 'https://www.mexc.com',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
     };
-
-    // Add authentication headers if credentials are provided
-    if (this.apiKey && this.apiSecret) {
-        query.append('timestamp', timestamp);
-        
-        const queryString = query.toString();
-        const signature = crypto
-            .createHmac('sha256', this.apiSecret)
-            .update(queryString)
-            .digest('hex');
-            
-        query.append('signature', signature);
-        
-        headers['X-MEXC-APIKEY'] = this.apiKey;
-    }
 
     const url = `${this.baseUrl}${endpoint}?${query.toString()}`;
 
