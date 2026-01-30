@@ -3,7 +3,7 @@ import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import rateLimit from '@fastify/rate-limit';
 import cors from '@fastify/cors';
 import cron from 'node-cron';
-import { binanceClient, bybitClient, bitgetClient } from './clients';
+import { binanceClient, bybitClient, bitgetClient, mexcClient } from './clients';
 import { config } from './config';
 import { cache } from './cache';
 
@@ -36,7 +36,8 @@ async function refreshEarnProductsCache() {
     const results = await Promise.allSettled([
       binanceClient.getEarnProducts(),
       bybitClient.getEarnProducts(),
-      bitgetClient.getEarnProducts()
+      bitgetClient.getEarnProducts(),
+      mexcClient.getEarnProducts()
     ]);
 
     const products: any[] = [];

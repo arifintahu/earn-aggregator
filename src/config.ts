@@ -25,6 +25,10 @@ export const config = {
             apiKey: process.env.BITGET_API_KEY,
             apiSecret: process.env.BITGET_API_SECRET,
             passphrase: process.env.BITGET_PASSPHRASE,
+        },
+        mexc: {
+            enabled: process.env.MEXC_ENABLED?.toLowerCase() === 'true',
+            baseUrl: process.env.MEXC_BASE_URL || 'https://www.mexc.com',
         }
     }
 }
