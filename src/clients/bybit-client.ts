@@ -12,10 +12,10 @@ class BybitClient implements Client {
   apiSecret: string;
 
   constructor() {
-    this.isEnabled = config.bybit.enabled;
-    this.apiKey = config.bybit.apiKey || '';
-    this.apiSecret = config.bybit.apiSecret || '';
-    this.baseUrl = config.bybit.baseUrl;
+    this.isEnabled = config.client.bybit.enabled;
+    this.apiKey = config.client.bybit.apiKey || '';
+    this.apiSecret = config.client.bybit.apiSecret || '';
+    this.baseUrl = config.client.bybit.baseUrl;
 
     if (this.isEnabled && (!this.apiKey || !this.apiSecret)) {
       throw new Error('Bybit API key and secret must be provided when enabled');
@@ -45,36 +45,36 @@ class BybitClient implements Client {
             updatedAt: new Date()
           });
         }
-        
+
         const item = productsByAsset.get(product.coin)!;
-        
+
         // Parse tiers if available
         if (product.hasTieredApr && product.tierAprDetails && product.tierAprDetails.length > 0) {
-           product.tierAprDetails.forEach((tier: any) => {
-             const apr = this.parseApr(tier.estimateApr);
-             item.subscriptions.push({
-               type: tier.max === '-1' ? 'base' : 'bonus',
-               apr: apr,
-               tier: {
-                 min: parseFloat(tier.min),
-                 max: parseFloat(tier.max)
-               }
-             });
-           });
-        } else {
-            // No tiers, just main APR
-            const apr = this.parseApr(product.estimateApr || product.apr || '0');
-            const min = parseFloat(product.minStakeAmount || '0');
-            const max = parseFloat(product.maxStakeAmount || '-1');
-
+          product.tierAprDetails.forEach((tier: any) => {
+            const apr = this.parseApr(tier.estimateApr);
             item.subscriptions.push({
-              type: 'base',
+              type: tier.max === '-1' ? 'base' : 'bonus',
               apr: apr,
               tier: {
-                min: min,
-                max: max
+                min: parseFloat(tier.min),
+                max: parseFloat(tier.max)
               }
             });
+          });
+        } else {
+          // No tiers, just main APR
+          const apr = this.parseApr(product.estimateApr || product.apr || '0');
+          const min = parseFloat(product.minStakeAmount || '0');
+          const max = parseFloat(product.maxStakeAmount || '-1');
+
+          item.subscriptions.push({
+            type: 'base',
+            apr: apr,
+            tier: {
+              min: min,
+              max: max
+            }
+          });
         }
       }
 
@@ -98,7 +98,7 @@ class BybitClient implements Client {
     // Likely /v5/earn/product or /v5/earn/product-info
     // Common pattern in V5 is /v5/earn/product
     const endpoint = '/v5/earn/product';
-    
+
     const requests = WHITELIST_ASSETS.map(asset => {
       const query = new URLSearchParams({
         category: 'FlexibleSaving',
@@ -115,11 +115,11 @@ class BybitClient implements Client {
     const timestamp = Date.now().toString();
     const recvWindow = '5000';
     const queryString = query.toString();
-    
+
     // Bybit V5 Signature Generation
     // sign = HMAC_SHA256(secret, timestamp + apiKey + recvWindow + queryString)
     const signString = timestamp + this.apiKey + recvWindow + queryString;
-    
+
     const signature = crypto
       .createHmac('sha256', this.apiSecret)
       .update(signString)
@@ -127,7 +127,7 @@ class BybitClient implements Client {
 
     const url = `${this.baseUrl}${endpoint}?${queryString}`;
     // console.log('Fetching URL:', url); // Debug log
-    
+
     const response = await fetch(url, {
       method: 'GET',
       headers: {
@@ -145,9 +145,9 @@ class BybitClient implements Client {
     }
 
     const data = await response.json();
-    
+
     if (data.retCode !== 0) {
-        throw new Error(`Bybit API Error: ${data.retCode} ${data.retMsg}`);
+      throw new Error(`Bybit API Error: ${data.retCode} ${data.retMsg}`);
     }
 
     return data.result?.list || [];

@@ -12,10 +12,10 @@ class BinanceClient implements Client {
   apiSecret: string;
 
   constructor() {
-    this.isEnabled = config.binance.enabled;
-    this.apiKey = config.binance.apiKey || '';
-    this.apiSecret = config.binance.apiSecret || '';
-    this.baseUrl = config.binance.baseUrl;
+    this.isEnabled = config.client.binance.enabled;
+    this.apiKey = config.client.binance.apiKey || '';
+    this.apiSecret = config.client.binance.apiSecret || '';
+    this.baseUrl = config.client.binance.baseUrl;
 
     if (this.isEnabled && (!this.apiKey || !this.apiSecret)) {
       throw new Error('Binance API key and secret must be provided when enabled');
@@ -42,7 +42,7 @@ class BinanceClient implements Client {
             updatedAt: new Date()
           });
         }
-        
+
         const item = productsByAsset.get(product.asset)!;
         let maxTier = 0;
         if (product.tierAnnualPercentageRate && Object.keys(product.tierAnnualPercentageRate).length > 0) {
@@ -90,7 +90,7 @@ class BinanceClient implements Client {
 
   private async fetchSimpleEarnFlexible(): Promise<any[]> {
     const endpoint = '/sapi/v1/simple-earn/flexible/list';
-    
+
     const requests = WHITELIST_ASSETS.map(asset => {
       const query = new URLSearchParams({
         asset,
@@ -114,7 +114,7 @@ class BinanceClient implements Client {
       .digest('hex');
 
     const url = `${this.baseUrl}${endpoint}?${queryString}&signature=${signature}`;
-    
+
     const response = await fetch(url, {
       method: 'GET',
       headers: {
