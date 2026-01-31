@@ -3,7 +3,7 @@ import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import rateLimit from '@fastify/rate-limit';
 import cors from '@fastify/cors';
 import cron from 'node-cron';
-import { binanceClient, bybitClient, bitgetClient, mexcClient } from './clients';
+import { binanceClient, bybitClient, bitgetClient, mexcClient, gateClient } from './clients';
 import { config } from './config';
 import { cache } from './cache';
 
@@ -35,7 +35,8 @@ const clientsMap: Record<string, any> = {
   binance: binanceClient,
   bybit: bybitClient,
   bitget: bitgetClient,
-  mexc: mexcClient
+  mexc: mexcClient,
+  gate: gateClient
 };
 
 async function refreshEarnProductsCache(clientNames?: string[]) {

@@ -1,6 +1,6 @@
 export interface Subscription {
   type: string;
-  apr: number;
+  apr: number; // base or bonus
   tier: {
     min: number;
     max: number; // -1 means no max

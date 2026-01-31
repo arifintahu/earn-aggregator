@@ -18,13 +18,18 @@ class BybitClient implements Client {
     this.baseUrl = config.client.bybit.baseUrl;
 
     if (this.isEnabled && (!this.apiKey || !this.apiSecret)) {
-      throw new Error('Bybit API key and secret must be provided when enabled');
+      console.error('Bybit API key and secret must be provided when enabled');
     }
   }
 
   async getEarnProducts(): Promise<EarnItem[]> {
     if (!this.isEnabled) {
       app.log.info('Bybit client disabled, skipping fetch');
+      return [];
+    }
+
+    if (!this.apiKey || !this.apiSecret) {
+      app.log.error('Bybit client enabled but keys missing');
       return [];
     }
 

@@ -29,6 +29,10 @@ export const config = {
         mexc: {
             enabled: process.env.MEXC_ENABLED ? process.env.MEXC_ENABLED.toLowerCase() === 'true' : true,
             baseUrl: process.env.MEXC_BASE_URL || 'https://www.mexc.com',
+        },
+        gate: {
+            enabled: process.env.GATE_ENABLED ? process.env.GATE_ENABLED.toLowerCase() === 'true' : true,
+            baseUrl: process.env.GATE_BASE_URL || 'https://www.gate.com',
         }
     }
 }

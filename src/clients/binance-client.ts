@@ -18,13 +18,18 @@ class BinanceClient implements Client {
     this.baseUrl = config.client.binance.baseUrl;
 
     if (this.isEnabled && (!this.apiKey || !this.apiSecret)) {
-      throw new Error('Binance API key and secret must be provided when enabled');
+      console.error('Binance client enabled but keys missing');
     }
   }
 
   async getEarnProducts(): Promise<EarnItem[]> {
     if (!this.isEnabled) {
       app.log.info('Binance client disabled, skipping fetch');
+      return [];
+    }
+
+    if (!this.apiKey || !this.apiSecret) {
+      app.log.error('Binance client enabled but keys missing');
       return [];
     }
 

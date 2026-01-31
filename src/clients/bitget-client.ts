@@ -20,13 +20,18 @@ class BitgetClient implements Client {
     this.baseUrl = config.client.bitget.baseUrl;
 
     if (this.isEnabled && (!this.apiKey || !this.apiSecret || !this.passphrase)) {
-      throw new Error('Bitget API key, secret, and passphrase must be provided when enabled');
+      console.error('Bitget API key, secret, and passphrase must be provided when enabled');
     }
   }
 
   async getEarnProducts(): Promise<EarnItem[]> {
     if (!this.isEnabled) {
       app.log.info('Bitget client disabled, skipping fetch');
+      return [];
+    }
+
+    if (!this.apiKey || !this.apiSecret || !this.passphrase) {
+      app.log.error('Bitget client enabled but keys missing');
       return [];
     }
 
