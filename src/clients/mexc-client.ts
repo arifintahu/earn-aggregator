@@ -7,14 +7,10 @@ import { app } from '../app';
 class MexcClient implements Client {
   isEnabled: boolean;
   baseUrl: string;
-  apiKey?: string;
-  apiSecret?: string;
 
   constructor() {
     this.isEnabled = config.client.mexc.enabled;
     this.baseUrl = config.client.mexc.baseUrl;
-    this.apiKey = config.client.mexc.apiKey;
-    this.apiSecret = config.client.mexc.apiSecret;
   }
 
   async getEarnProducts(): Promise<EarnItem[]> {

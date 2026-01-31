@@ -12,8 +12,6 @@ async function main() {
   
   console.log('Mexc Enabled:', mexcClient.isEnabled);
   console.log('Mexc Base URL:', mexcClient.baseUrl);
-  console.log('API Key Present:', !!mexcClient.apiKey);
-  console.log('API Secret Present:', !!mexcClient.apiSecret);
 
   try {
     console.log('Fetching earn products...');

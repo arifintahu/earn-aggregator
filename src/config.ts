@@ -29,8 +29,6 @@ export const config = {
         mexc: {
             enabled: process.env.MEXC_ENABLED ? process.env.MEXC_ENABLED.toLowerCase() === 'true' : true,
             baseUrl: process.env.MEXC_BASE_URL || 'https://www.mexc.com',
-            apiKey: process.env.MEXC_API_KEY,
-            apiSecret: process.env.MEXC_API_SECRET,
         }
     }
 }
