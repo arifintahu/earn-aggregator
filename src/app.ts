@@ -2,7 +2,6 @@ import 'dotenv/config'; // Load environment variables first
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import cors from '@fastify/cors';
-import cron from 'node-cron';
 import { binanceClient, bybitClient, bitgetClient, mexcClient, gateClient } from './clients';
 import { config } from './config';
 import { cache } from './cache';
@@ -78,11 +77,21 @@ async function refreshEarnProductsCache(clientNames?: string[]) {
   }
 }
 
-// Cron job to run every 6 hours
-// '0 */6 * * *' = at minute 0 past every 6th hour
-cron.schedule('0 */6 * * *', async () => {
-  refreshEarnProductsCache();
+// Vercel Cron Handler
+app.get('/api/cron', async (request: FastifyRequest, reply: FastifyReply) => {
+  const authHeader = request.headers['authorization'];
+  
+  // Verify CRON_SECRET if it exists (highly recommended for production)
+  // Vercel sends this automatically
+  if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return reply.code(401).send('Unauthorized');
+  }
+
+  app.log.info('Executing cron job via API...');
+  await refreshEarnProductsCache();
   await cache.setLastCronUpdate(Date.now());
+  
+  return { status: 'ok', message: 'Cron job executed successfully' };
 });
 
 // Homepage
