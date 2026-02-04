@@ -2,7 +2,7 @@ import 'dotenv/config'; // Load environment variables first
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import cors from '@fastify/cors';
-import { binanceClient, bybitClient, bitgetClient, mexcClient, gateClient } from './clients';
+import { binanceClient, bybitClient, bitgetClient, mexcClient, gateClient, bitfinexClient, krakenClient, kucoinClient } from './clients';
 import { config } from './config';
 import { cache } from './cache';
 
@@ -35,7 +35,10 @@ const clientsMap: Record<string, any> = {
   bybit: bybitClient,
   bitget: bitgetClient,
   mexc: mexcClient,
-  gate: gateClient
+  gate: gateClient,
+  bitfinex: bitfinexClient,
+  kraken: krakenClient,
+  kucoin: kucoinClient
 };
 
 async function refreshEarnProductsCache(clientNames?: string[]) {
