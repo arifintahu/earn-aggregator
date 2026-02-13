@@ -56,7 +56,7 @@ class BinanceClient implements Client {
             maxTier = Math.max(maxTier, max);
             item.subscriptions.push({
               type: 'bonus',
-              apr: parseFloat(rate as string),
+              apr: parseFloat(rate as string) + parseFloat(product.latestAnnualPercentageRate),
               tier: {
                 min,
                 max
