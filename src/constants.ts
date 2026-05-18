@@ -1,1 +1,1 @@
-export const WHITELIST_ASSETS = ['USDT', 'USDC'];
+export const WHITELIST_ASSETS = ['USDT', 'USDC', 'BTC', 'ETH', 'SOL'];
