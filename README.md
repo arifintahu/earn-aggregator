@@ -16,6 +16,16 @@ A high-performance, serverless-ready API that aggregates flexible earn product A
 - **Scheduled Updates**: Automated cache refreshing via Vercel Cron.
 - **Rate Limiting**: Built-in protection using `@fastify/rate-limit`.
 
+## Supported Assets
+
+| Asset | Type |
+|-------|------|
+| USDT | Stablecoin |
+| USDC | Stablecoin |
+| BTC | Bitcoin |
+| ETH | Ethereum |
+| SOL | Solana |
+
 ## API Endpoints
 
 ### Public Endpoints
